@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bộ Ghép Số Tự Động 3D & 4D</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 15px;
+            padding-bottom: 40px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            font-size: 18px;
+            text-align: center;
+            color: #1f4e78;
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2efda;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+        textarea {
+            width: 100%;
+            height: 65px;
+            padding: 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: monospace;
+            background-color: #f8fafc;
+            resize: none;
+            transition: border-color 0.2s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #1f4e78;
+            background-color: #fff;
+        }
+        .btn-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:active {
+            opacity: 0.8;
+        }
+        .btn-primary {
+            background-color: #1f4e78;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #4a5568;
+        }
+        .result-box {
+            background-color: #e2efda;
+            border: 1.5px solid #c3e6cb;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 15px;
+            display: none;
+        }
+        .result-box.active {
+            display: block;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .result-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #276749;
+        }
+        .btn-copy {
+            background-color: #2f855a;
+            color: white;
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        .result-content {
+            font-size: 13px;
+            word-break: break-all;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #c3e6cb;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+        .count-tag {
+            font-size: 11px;
+            background: #cbd5e0;
+            padding: 2px 6px;
+            border-radius: 10px;
+            color: #4a5568;
+            font-weight: bold;
+        }
+        .guide {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #718096;
+            line-height: 1.5;
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #1f4e78;
+        }
+        .guide ol {
+            margin: 5px 0 0 18px;
+            padding: 0;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bộ Ghép Số Tự Động</h1>
+    
+    <div class="form-group">
+        <label for="input2D">Dãy số 2 chữ số (2D)</label>
+        <textarea id="input2D" placeholder="Ví dụ: 05,50,55,00,30,03,23,32,28,82">05,50,55,00,30,03,23,32,28,82</textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="input3D">Chữ số ghép vào đầu/đuôi lần 1 (Tạo 3D)</label>
+        <textarea id="input3D" placeholder="Ví dụ: 0,2,4,5,7,8">0,2,4,5,7,8</textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="input4D">Chữ số ghép vào đầu/đuôi lần 2 (Tạo 4D)</label>
+        <textarea id="input4D" placeholder="Ví dụ: 0,2,4,5,7,8">0,2,4,5,7,8</textarea>
+    </div>
+    
+    <div class="btn-group">
+        <button class="btn-primary" onclick="xuLyGhepSo()">BẮT ĐẦU GHÉP SỐ</button>
+        <button class="btn-secondary" onclick="xoaTrang()">XÓA HẾT</button>
+    </div>
+    
+    <!-- Kết quả 3D -->
+    <div id="box3D" class="result-box">
+        <div class="result-header">
+            <span class="result-title">KẾT QUẢ DÀN 3 CHỮ SỐ <span id="count3D" class="count-tag">0 số</span></span>
+            <button class="btn-copy" onclick="copyText('content3D')">Sao chép</button>
+        </div>
+        <div id="content3D" class="result-content"></div>
+    </div>
+    
+    <!-- Kết quả 4D -->
+    <div id="box4D" class="result-box">
+        <div class="result-header">
+            <span class="result-title">KẾT QUẢ DÀN 4 CHỮ SỐ <span id="count4D" class="count-tag">0 số</span></span>
+            <button class="btn-copy" onclick="copyText('content4D')">Sao chép</button>
+        </div>
+        <div id="content4D" class="result-content"></div>
+    </div>
+    
+    <div class="guide">
+        <strong>Hướng dẫn dùng nhanh trên iPhone (iOS):</strong>
+        <ol>
+            <li>Nhập hoặc dán dàn số vào các ô tương ứng (cách nhau bằng dấu phẩy).</li>
+            <li>Bấm <strong>"BẮT ĐẦU GHÉP SỐ"</strong> để xem kết quả tức thì.</li>
+            <li>Bấm <strong>"Sao chép"</strong> để lấy nhanh dàn số đem đi dán.</li>
+        </ol>
+    </div>
+</div>
+
+<div id="toast" class="toast">Đã sao chép vào bộ nhớ tạm!</div>
+
+<script>
+    function xuLyGhepSo() {
+        let txt2D = document.getElementById('input2D').value;
+        let txt3D = document.getElementById('input3D').value;
+        let txt4D = document.getElementById('input4D').value;
+        
+        // Chuẩn hóa dữ liệu đầu vào
+        let arr2D = txt2D.replace(/\s/g, '').split(',').filter(x => x !== '');
+        let arr3D = txt3D.replace(/\s/g, '').split(',').filter(x => x !== '');
+        let arr4D = txt4D.replace(/\s/g, '').split(',').filter(x => x !== '');
+        
+        if (arr2D.length === 0 || arr3D.length === 0) {
+            alert('Vui lòng nhập đầy đủ dữ liệu 2D và chữ số ghép 3D!');
+            return;
+        }
+        
+        // 1. Xử lý ghép dàn 3D
+        let set3D = new Set();
+        arr2D.forEach(n2 => {
+            arr3D.forEach(n3 => {
+                set3D.add(n3 + n2); // Ghép đầu
+                set3D.add(n2 + n3); // Ghép đuôi
+            });
+        });
+        let res3D = Array.from(set3D).sort();
+        
+        // Hiển thị dàn 3D
+        document.getElementById('content3D').innerText = res3D.join(', ');
+        document.getElementById('count3D').innerText = res3D.length + ' số';
+        document.getElementById('box3D').classList.add('active');
+        
+        // 2. Xử lý ghép dàn 4D (Nếu có nhập dữ liệu 4D)
+        if (arr4D.length > 0) {
+            let set4D = new Set();
+            res3D.forEach(n3 => {
+                arr4D.forEach(n4 => {
+                    set4D.add(n4 + n3); // Ghép đầu
+                    set4D.add(n3 + n4); // Ghép đuôi
+                });
+            });
+            let res4D = Array.from(set4D).sort();
+            
+            // Hiển thị dàn 4D
+            document.getElementById('content4D').innerText = res4D.join(', ');
+            document.getElementById('count4D').innerText = res4D.length + ' số';
+            document.getElementById('box4D').classList.add('active');
+        } else {
+            document.getElementById('box4D').classList.remove('active');
+        }
+    }
+    
+    function xoaTrang() {
+        document.getElementById('input2D').value = '';
+        document.getElementById('input3D').value = '';
+        document.getElementById('input4D').value = '';
+        document.getElementById('box3D').classList.remove('active');
+        document.getElementById('box4D').classList.remove('active');
+    }
+    
+    function copyText(elementId) {
+        let text = document.getElementById(elementId).innerText;
+        if (!text) return;
+        
+        // Cơ chế sao chép tối ưu cho cả iOS Safari
+        let textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        
+        try {
+            document.execCommand('copy');
+            showToast();
+        } catch (err) {
+            alert('Không thể sao chép tự động, vui lòng chọn thủ công.');
+        }
+        
+        document.body.removeChild(textarea);
+    }
+    
+    function showToast() {
+        let toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 1500);
+    }
+    
+    // Tự động chạy lần đầu với dữ liệu mẫu sẵn có
+    window.onload = function() {
+        xuLyGhepSo();
+    };
+</script>
+
+</body>
+</html>
